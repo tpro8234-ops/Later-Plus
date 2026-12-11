@@ -1,0 +1,5 @@
+Later Plus
+
+Double-click Start Later.cmd to run.
+Double-click Configure AI.cmd to change the OpenRouter API key.
+Russian instructions: app/README-RU.md

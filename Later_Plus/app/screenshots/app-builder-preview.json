@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Later",
+      "hasCanvas": false,
+      "bodyTextLen": 374,
+      "bodyTextHash": "16f09cbd6303d0a6dc873ab58ebe3d340f9899aeb009f54d4a3c70e7218c8da5",
+      "bodyTextPrefix": "LATER Напиши сейчас. Отправь позже. Сообщение, которое уйдёт, ко",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Later",
+      "hasCanvas": false,
+      "bodyTextLen": 374,
+      "bodyTextHash": "16f09cbd6303d0a6dc873ab58ebe3d340f9899aeb009f54d4a3c70e7218c8da5",
+      "bodyTextPrefix": "LATER Напиши сейчас. Отправь позже. Сообщение, которое уйдёт, ко",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

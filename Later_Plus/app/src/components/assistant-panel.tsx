@@ -1,0 +1,24 @@
+import { useEffect, useRef, useState } from 'react';
+import { Sparkles, Send, Copy, Trash2, Bot } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { askAssistant } from '@/lib/assistant';
+import { useAuthGate } from '@/lib/session';
+import { toast } from 'sonner';
+type Message = {role:'user'|'assistant';content:string};
+const prompts = ['Придумай тёплое поздравление','Помоги вежливо отказать','Напиши письмо себе через год','Помоги составить напоминание'];
+export function AssistantPanel({open,onOpenChange,onInsert,initialDraft=''}:{open:boolean;onOpenChange:(v:boolean)=>void;onInsert?:(s:string)=>void;initialDraft?:string}) {
+ const {user,sessionUser}=useAuthGate();
+ const key='later.ai.history.'+(user?.id ?? sessionUser?.id ?? 'local');
+ return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="max-w-xl p-4 sm:p-6"><DialogTitle className="flex items-center gap-2"><Sparkles className="size-5 text-violet-300"/> Later AI</DialogTitle><DialogDescription>Помощник по переписке. Ничего не отправляет без вашего решения. Запросы передаются настроенной модели.</DialogDescription><AssistantChat key={key} storageKey={key} onInsert={onInsert} initialDraft={initialDraft}/></DialogContent></Dialog>;
+}
+function AssistantChat({storageKey,onInsert,initialDraft}:{storageKey:string;onInsert?:(s:string)=>void;initialDraft:string}) {
+ const [messages,setMessages]=useState<Message[]>(()=>{try {const a=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(a)?a.filter((m:Message)=>['user','assistant'].includes(m?.role)&&typeof m?.content==='string').slice(-20):[];}catch{return [];}});
+ const [input,setInput]=useState(initialDraft?'Улучши текст сообщения, сохранив смысл:\n'+initialDraft:'');
+ const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const end=useRef<HTMLDivElement>(null);
+ useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(messages));}catch{/* unavailable */}end.current?.scrollIntoView({block:'nearest'});},[messages,storageKey,busy]);
+ async function send(){const content=input.trim();if(!content||busy)return; const next:Message[]=[...messages,{role:'user',content}].slice(-20) as Message[];setBusy(true);setError('');try{const answer=await askAssistant({data:{messages:next}});setMessages([...next,{role:'assistant',content:answer}].slice(-20));setInput('');}catch(e){setError(e instanceof Error?e.message:'Ошибка подключения');}finally{setBusy(false);}}
+ async function copy(s:string){try{await navigator.clipboard.writeText(s);toast.success('Текст скопирован');}catch{toast.error('Не удалось скопировать');}}
+ return <div className="space-y-3"><div className="flex items-center justify-between text-xs text-muted"><span>История хранится в этом браузере</span><Button type="button" variant="ghost" size="sm" disabled={busy} onClick={()=>{setMessages([]);setError('');}}><Trash2 className="size-4"/> Очистить</Button></div><div className="h-[min(36vh,320px)] overflow-y-auto rounded-xl border border-border bg-bg p-3 space-y-3" aria-live="polite">{messages.length===0&&<div className="space-y-3 text-sm"><Bot className="size-8 text-violet-300"/><p>Чем помочь сегодня?</p><div className="grid gap-2 sm:grid-cols-2">{prompts.map(p=><button key={p} type="button" onClick={()=>setInput(p)} className="rounded-lg border border-border p-2 text-left text-muted hover:text-fg hover:bg-raised">{p}</button>)}</div></div>}{messages.map((m,i)=><div key={i} className={'rounded-xl p-3 text-sm '+(m.role==='user'?'ml-7 bg-raised':'mr-7 bg-surface border border-border')}><p className="mb-1 text-xs text-muted">{m.role==='user'?'Вы':'Later AI'}</p><p className="whitespace-pre-wrap break-words">{m.content}</p>{m.role==='assistant'&&<div className="mt-2 flex flex-wrap gap-2"><Button type="button" variant="ghost" size="sm" onClick={()=>void copy(m.content)}><Copy className="size-3"/> Копировать</Button>{onInsert&&<Button type="button" variant="secondary" size="sm" onClick={()=>onInsert(m.content.slice(0,4000))}>Вставить в сообщение</Button>}</div>}</div>)}{busy&&<p className="text-sm text-muted">ИИ готовит ответ…</p>}<div ref={end}/></div>{error&&<p role="alert" className="text-sm text-danger">{error}</p>}<Textarea disabled={busy} value={input} onChange={e=>setInput(e.target.value)} maxLength={8000} placeholder="Напишите вопрос или задачу…" className="min-h-20" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();void send();}}}/><Button type="button" className="w-full" disabled={busy||!input.trim()} onClick={()=>void send()}><Send className="size-4"/>{busy?'Готовим ответ…':'Спросить ИИ'}</Button></div>;
+}
