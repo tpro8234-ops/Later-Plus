@@ -41,7 +41,7 @@ function Inbox() {
       <section className="later-hero relative overflow-hidden rounded-2xl border border-border p-5 sm:p-8">
         <div className="relative z-10 max-w-xl">
           <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-muted"><CalendarClock className="size-4"/> Later Plus · Время имеет значение</p>
-          <h1 className="font-display text-4xl leading-tight sm:text-5xl">Напиши сейчас.<br/>В нужный момент.</h1>
+          <h1 className="font-display text-4xl leading-tight sm:text-5xl">Напиши сейчас<br/>В нужный момент</h1>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">Сообщения, напоминания и письма в будущее. Выбирайте не только что сказать, но и когда.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button asChild><Link to="/compose" search={{scenario:undefined}}><PenLine className="size-4"/> Новое сообщение</Link></Button>
